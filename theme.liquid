@@ -1,0 +1,115 @@
+/* Lee Moda Theme JS */
+
+/* ── Hero Slideshow ── */
+class HeroSlideshow {
+  constructor(el) {
+    this.el = el;
+    this.track = el.querySelector('.hero-slideshow__track');
+    this.slides = el.querySelectorAll('.hero-slide');
+    this.dots = el.querySelectorAll('.hero-dot');
+    this.current = 0;
+    this.total = this.slides.length;
+    this.timer = null;
+    if (this.total < 2) return;
+    el.querySelector('.hero-prev')?.addEventListener('click', () => this.prev());
+    el.querySelector('.hero-next')?.addEventListener('click', () => this.next());
+    this.dots.forEach((d, i) => d.addEventListener('click', () => this.goTo(i)));
+    this.start();
+    el.addEventListener('mouseenter', () => this.pause());
+    el.addEventListener('mouseleave', () => this.start());
+  }
+  goTo(i) {
+    this.current = (i + this.total) % this.total;
+    this.track.style.transform = `translateX(-${this.current * 100}%)`;
+    this.dots.forEach((d, idx) => d.classList.toggle('active', idx === this.current));
+  }
+  next() { this.goTo(this.current + 1); }
+  prev() { this.goTo(this.current - 1); }
+  start() { this.timer = setInterval(() => this.next(), 5000); }
+  pause() { clearInterval(this.timer); }
+}
+document.querySelectorAll('.hero-slideshow').forEach(el => new HeroSlideshow(el));
+
+/* ── Mobile Nav ── */
+const mobileNav = document.querySelector('.mobile-nav');
+document.querySelector('.hamburger')?.addEventListener('click', () => mobileNav?.classList.add('is-open'));
+document.querySelector('.mobile-nav__close')?.addEventListener('click', () => mobileNav?.classList.remove('is-open'));
+document.querySelector('.mobile-nav__overlay')?.addEventListener('click', () => mobileNav?.classList.remove('is-open'));
+
+/* ── WhatsApp Widget ── */
+const waBtn = document.querySelector('.whatsapp-widget__btn');
+const waPopup = document.querySelector('.whatsapp-popup');
+const waClose = document.querySelector('.whatsapp-popup__close');
+let waOpen = false;
+function toggleWa() {
+  waOpen = !waOpen;
+  waPopup?.classList.toggle('is-open', waOpen);
+}
+waBtn?.addEventListener('click', toggleWa);
+waClose?.addEventListener('click', (e) => { e.stopPropagation(); waOpen = false; waPopup?.classList.remove('is-open'); });
+setTimeout(() => { waPopup?.classList.add('is-open'); waOpen = true; }, 3000);
+
+/* ── Promo Popup ── */
+const promoOverlay = document.querySelector('.promo-popup-overlay');
+function closePromo() { promoOverlay?.classList.remove('is-open'); sessionStorage.setItem('promo_seen', '1'); }
+promoOverlay?.querySelector('.promo-popup__close')?.addEventListener('click', closePromo);
+promoOverlay?.querySelector('.promo-popup__skip')?.addEventListener('click', closePromo);
+promoOverlay?.addEventListener('click', (e) => { if (e.target === promoOverlay) closePromo(); });
+if (!sessionStorage.getItem('promo_seen')) {
+  setTimeout(() => promoOverlay?.classList.add('is-open'), 2000);
+}
+
+/* ── Add to Cart ── */
+document.querySelectorAll('.product-card__atc').forEach(btn => {
+  btn.addEventListener('click', async (e) => {
+    e.preventDefault();
+    const variantId = btn.dataset.variantId;
+    if (!variantId) { window.location = btn.dataset.url || '#'; return; }
+    btn.textContent = 'Adding…';
+    btn.disabled = true;
+    try {
+      const res = await fetch('/cart/add.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: variantId, quantity: 1 })
+      });
+      if (res.ok) {
+        btn.textContent = '✓ Added!';
+        updateCartCount();
+      } else { btn.textContent = 'Add to Cart'; }
+    } catch { btn.textContent = 'Add to Cart'; }
+    btn.disabled = false;
+    setTimeout(() => { btn.textContent = 'Add to Cart'; }, 2000);
+  });
+});
+
+async function updateCartCount() {
+  try {
+    const res = await fetch('/cart.js');
+    const cart = await res.json();
+    document.querySelectorAll('.cart-count').forEach(el => {
+      el.textContent = cart.item_count;
+      el.style.display = cart.item_count > 0 ? 'flex' : 'none';
+    });
+  } catch {}
+}
+updateCartCount();
+
+/* ── Filter toggle (mobile) ── */
+document.querySelectorAll('.filter-group__title').forEach(title => {
+  title.addEventListener('click', () => {
+    const group = title.closest('.filter-group');
+    group.classList.toggle('is-collapsed');
+  });
+});
+
+/* ── Wishlist (local) ── */
+document.querySelectorAll('.product-card__wishlist').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    btn.classList.toggle('is-active');
+    btn.innerHTML = btn.classList.contains('is-active')
+      ? `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+  });
+});

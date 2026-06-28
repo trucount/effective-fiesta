@@ -1,0 +1,173 @@
+<footer class="site-footer" role="contentinfo">
+  <div class="site-footer__top">
+    <!-- Brand column -->
+    <div class="footer-brand">
+      {% if section.settings.logo != blank %}
+        <img src="{{ section.settings.logo | image_url: height: 48 }}"
+             alt="{{ shop.name }}"
+             height="48"
+             style="margin-bottom:12px;filter:brightness(0) invert(1)">
+      {% else %}
+        <div class="footer-brand__logo">{{ shop.name }}</div>
+      {% endif %}
+
+      <p class="footer-brand__desc">{{ section.settings.about_text }}</p>
+
+      <div class="footer-brand__contact">
+        {% if section.settings.phone != blank %}
+          <p>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.71 3.4 2 2 0 0 1 3.68 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l.81-.81a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <a href="tel:{{ section.settings.phone | remove: ' ' }}">{{ section.settings.phone }}</a>
+          </p>
+        {% endif %}
+        {% if section.settings.email != blank %}
+          <p>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <a href="mailto:{{ section.settings.email }}">{{ section.settings.email }}</a>
+          </p>
+        {% endif %}
+      </div>
+
+      {% if section.settings.show_social %}
+        <div class="footer-social">
+          {% if section.settings.facebook_url != blank %}
+            <a class="footer-social__link" href="{{ section.settings.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </a>
+          {% endif %}
+          {% if section.settings.instagram_url != blank %}
+            <a class="footer-social__link" href="{{ section.settings.instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Collections column -->
+    <div class="footer-col">
+      <h3 class="footer-col__title">Collections</h3>
+      <ul class="footer-col__links">
+        {% for link in linklists[section.settings.collections_menu].links %}
+          <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Quick Links (from Shopify pages) -->
+    <div class="footer-col">
+      <h3 class="footer-col__title">Quick Links</h3>
+      <ul class="footer-col__links">
+        {% for link in linklists[section.settings.quick_links_menu].links %}
+          <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- About / Policy column -->
+    <div class="footer-col">
+      <h3 class="footer-col__title">{{ section.settings.policy_column_title | default: 'Information' }}</h3>
+      <ul class="footer-col__links">
+        {% for link in linklists[section.settings.policy_menu].links %}
+          <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="site-footer__bottom container">
+    <p>© {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.</p>
+    <div class="footer-payments" aria-label="Accepted payment methods">
+      {{ shop.enabled_payment_types | payment_type_svg_tag: class: 'footer-payment-icon' }}
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Footer logo (white version recommended)"
+    },
+    {
+      "type": "header",
+      "content": "About Us"
+    },
+    {
+      "type": "textarea",
+      "id": "about_text",
+      "label": "About Us text",
+      "default": "Lee Moda Clothings is an online store that gives all uptown women the freedom to choose & shop the latest variety of Kurtis, Kurtas, Anarkali, Fusion Styles & much more."
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "Phone number",
+      "default": "+91 77349 89177"
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "Email address",
+      "default": "leemodaexport@gmail.com"
+    },
+    {
+      "type": "header",
+      "content": "Social Media"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "label": "Show social icons",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "facebook_url",
+      "label": "Facebook URL"
+    },
+    {
+      "type": "url",
+      "id": "instagram_url",
+      "label": "Instagram URL"
+    },
+    {
+      "type": "header",
+      "content": "Navigation Menus"
+    },
+    {
+      "type": "link_list",
+      "id": "collections_menu",
+      "label": "Collections menu",
+      "default": "footer-collections",
+      "info": "Create a menu in Navigation named 'footer-collections'"
+    },
+    {
+      "type": "link_list",
+      "id": "quick_links_menu",
+      "label": "Quick links menu",
+      "default": "footer-quick-links",
+      "info": "Create a menu in Navigation named 'footer-quick-links' and add your pages"
+    },
+    {
+      "type": "link_list",
+      "id": "policy_menu",
+      "label": "Policy / Info links menu",
+      "default": "footer-policies",
+      "info": "Create a menu in Navigation named 'footer-policies'"
+    },
+    {
+      "type": "text",
+      "id": "policy_column_title",
+      "label": "Policy column heading",
+      "default": "Information"
+    }
+  ],
+  "presets": [
+    { "name": "Footer" }
+  ]
+}
+{% endschema %}

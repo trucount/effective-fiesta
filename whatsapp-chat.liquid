@@ -1,0 +1,58 @@
+{% if section.settings.show_bar %}
+<div class="announcement-bar" role="region" aria-label="Announcement">
+  <div class="announcement-bar__inner">
+    {% assign texts = section.blocks | where: "type", "text" %}
+    {% comment %} Duplicate for seamless loop {% endcomment %}
+    {% for block in texts %}
+      <div class="announcement-bar__text" {{ block.shopify_attributes }}>
+        {{ block.settings.text }}
+      </div>
+    {% endfor %}
+    {% for block in texts %}
+      <div class="announcement-bar__text" aria-hidden="true">
+        {{ block.settings.text }}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Announcement Bar",
+  "class": "section-announcement-bar",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_bar",
+      "label": "Show announcement bar",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "name": "Announcement",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Announcement text",
+          "default": "🎉 BUY 2 GET 1 FREE on Summer Tops — Add 3 to cart!"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement Bar",
+      "blocks": [
+        { "type": "text", "settings": { "text": "🎉 BUY 2 GET 1 FREE on Summer Tops — Add 3 to cart!" } },
+        { "type": "text", "settings": { "text": "🚚 Free Shipping on orders above ₹999" } },
+        { "type": "text", "settings": { "text": "✨ New Arrivals Every Week — Shop Fresh Styles!" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

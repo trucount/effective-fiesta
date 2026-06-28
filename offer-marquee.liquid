@@ -1,0 +1,106 @@
+{% assign collection = collections[section.settings.collection] %}
+
+<section class="section-pad" aria-labelledby="collection-{{ section.id }}-heading">
+  <div class="container">
+    <h2 class="section-heading" id="collection-{{ section.id }}-heading">
+      {% if section.settings.heading_italic_word != blank %}
+        {{ section.settings.title | split: section.settings.heading_italic_word | first }}<span>{{ section.settings.heading_italic_word }}</span>{{ section.settings.title | split: section.settings.heading_italic_word | last }}
+      {% else %}
+        {{ section.settings.title }}
+      {% endif %}
+    </h2>
+    {% if section.settings.subtitle != blank %}
+      <p class="section-sub">{{ section.settings.subtitle }}</p>
+    {% endif %}
+
+    <div class="product-grid">
+      {% assign limit = section.settings.products_to_show | default: 8 %}
+      {% if collection != blank %}
+        {% for product in collection.products limit: limit %}
+          {% render 'product-card', product: product %}
+        {% endfor %}
+      {% else %}
+        {% comment %} Placeholder cards in the editor {% endcomment %}
+        {% for i in (1..limit) %}
+          <div class="product-card" style="opacity:0.5">
+            <div class="product-card__media" style="background:var(--color-primary-pale)"></div>
+            <div class="product-card__info">
+              <p class="product-card__title">Sample Product {{ i }}</p>
+              <div class="product-card__price"><span class="price-current">₹999</span></div>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    {% if section.settings.show_view_all and collection != blank %}
+      <div class="section-view-all">
+        <a href="{{ collection.url }}" class="btn btn-outline">
+          {{ section.settings.view_all_label | default: 'View All' }}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product Collection",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section heading",
+      "default": "Featured Products"
+    },
+    {
+      "type": "text",
+      "id": "heading_italic_word",
+      "label": "Word to italicise (highlight in maroon)",
+      "info": "Must match exactly one word in the heading"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection to display"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 4,
+      "max": 12,
+      "step": 2,
+      "label": "Products to show",
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show 'View all' button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all button text",
+      "default": "View All"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Collection",
+      "settings": {
+        "title": "Featured Products",
+        "products_to_show": 8,
+        "show_view_all": true
+      }
+    }
+  ]
+}
+{% endschema %}

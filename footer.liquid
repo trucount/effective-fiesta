@@ -1,0 +1,147 @@
+<header class="site-header" role="banner">
+  <div class="site-header__inner">
+    <!-- Left: Nav (desktop) -->
+    <nav class="site-nav-wrap" aria-label="Main navigation">
+      <ul class="site-nav">
+        <li class="site-nav__item">
+          <a class="site-nav__link {% if request.page_type == 'index' %}active{% endif %}" href="/">
+            Home
+          </a>
+        </li>
+
+        <li class="site-nav__item">
+          <button class="site-nav__link" aria-haspopup="true" aria-expanded="false">
+            Shop By Category
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-dropdown" role="menu">
+            {% for link in linklists[section.settings.category_menu].links %}
+              <a class="nav-dropdown__link" href="{{ link.url }}" role="menuitem">{{ link.title }}</a>
+            {% endfor %}
+          </div>
+        </li>
+
+        <li class="site-nav__item">
+          <a class="site-nav__link {% if request.page_type == 'collection' and collection.handle == 'new-arrivals' %}active{% endif %}"
+            href="/collections/new-arrivals">
+            New Arrivals
+          </a>
+        </li>
+
+        <li class="site-nav__item">
+          <a class="site-nav__link" href="{{ section.settings.track_order_url }}">
+            Track Order
+          </a>
+        </li>
+
+        <li class="site-nav__item">
+          <a class="site-nav__link" href="{{ section.settings.buy_more_url }}">
+            Buy More Save More
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Center: Logo -->
+    <div class="site-header__logo">
+      <a href="/">
+        {% if section.settings.logo != blank %}
+          <img src="{{ section.settings.logo | image_url: height: 80 }}"
+               alt="{{ shop.name }}"
+               width="{{ section.settings.logo.width }}"
+               height="{{ section.settings.logo.height }}"
+               loading="eager">
+        {% else %}
+          <span class="site-header__logo-text">{{ shop.name }}</span>
+        {% endif %}
+      </a>
+    </div>
+
+    <!-- Right: Icons -->
+    <div class="header-icons">
+      <a class="header-icon-btn" href="/search" aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </a>
+      <a class="header-icon-btn" href="/account" aria-label="Account">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
+      <a class="header-icon-btn" href="/cart" aria-label="Cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="cart-count" aria-label="Cart item count">0</span>
+      </a>
+      <button class="hamburger header-icon-btn" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Nav Drawer -->
+<div class="mobile-nav" role="dialog" aria-modal="true" aria-label="Mobile menu">
+  <div class="mobile-nav__overlay"></div>
+  <nav class="mobile-nav__drawer">
+    <div class="mobile-nav__head">
+      {% if section.settings.logo != blank %}
+        <img src="{{ section.settings.logo | image_url: height: 40 }}" alt="{{ shop.name }}" height="40">
+      {% else %}
+        <span style="font-family:var(--font-display);font-weight:700;font-size:18px;color:var(--color-primary)">{{ shop.name }}</span>
+      {% endif %}
+      <button class="mobile-nav__close" aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <ul class="mobile-nav__list">
+      <li><a class="mobile-nav__link" href="/">Home</a></li>
+      <li>
+        <span class="mobile-nav__link" style="font-weight:600;color:var(--color-primary)">Shop By Category</span>
+        <ul class="mobile-nav__sub" style="list-style:none">
+          {% for link in linklists[section.settings.category_menu].links %}
+            <li><a class="mobile-nav__sub-link" href="{{ link.url }}">{{ link.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </li>
+      <li><a class="mobile-nav__link" href="/collections/new-arrivals">New Arrivals ⚡</a></li>
+      <li><a class="mobile-nav__link" href="{{ section.settings.track_order_url }}">Track Order</a></li>
+      <li><a class="mobile-nav__link" href="{{ section.settings.buy_more_url }}">Buy More Save More</a></li>
+      <li><a class="mobile-nav__link" href="/account">My Account</a></li>
+      <li><a class="mobile-nav__link" href="/cart">Cart</a></li>
+    </ul>
+  </nav>
+</div>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "link_list",
+      "id": "category_menu",
+      "label": "Category dropdown menu",
+      "default": "main-menu",
+      "info": "Select the menu that contains your category links"
+    },
+    {
+      "type": "url",
+      "id": "track_order_url",
+      "label": "Track Order URL",
+      "default": "/pages/track-order",
+      "info": "Link to your ShipRocket tracking page or custom page"
+    },
+    {
+      "type": "url",
+      "id": "buy_more_url",
+      "label": "Buy More Save More URL",
+      "default": "/collections/sale",
+      "info": "Link to your discounted items collection"
+    }
+  ],
+  "presets": [
+    { "name": "Header" }
+  ]
+}
+{% endschema %}

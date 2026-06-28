@@ -1,0 +1,98 @@
+{% if section.settings.enable_popup %}
+<div class="promo-popup-overlay" id="promo-popup-overlay" role="dialog" aria-modal="true" aria-labelledby="promo-popup-title">
+  <div class="promo-popup">
+    <button class="promo-popup__close" aria-label="Close offer">✕</button>
+
+    {% if section.settings.image != blank %}
+      <img class="promo-popup__img"
+           src="{{ section.settings.image | image_url: width: 960 }}"
+           alt="{{ section.settings.title }}"
+           width="480" height="270"
+           loading="eager">
+    {% endif %}
+
+    <div class="promo-popup__body">
+      {% if section.settings.eyebrow != blank %}
+        <p class="promo-popup__eyebrow">{{ section.settings.eyebrow }}</p>
+      {% endif %}
+
+      <h2 class="promo-popup__title" id="promo-popup-title">{{ section.settings.title }}</h2>
+
+      {% if section.settings.description != blank %}
+        <p class="promo-popup__desc">{{ section.settings.description }}</p>
+      {% endif %}
+
+      {% if section.settings.coupon_code != blank %}
+        <div class="promo-popup__code">{{ section.settings.coupon_code }}</div>
+      {% endif %}
+
+      {% if section.settings.cta_label != blank %}
+        <a href="{{ section.settings.cta_url }}" class="btn btn-primary" style="width:100%;justify-content:center" onclick="document.getElementById('promo-popup-overlay').classList.remove('is-open')">
+          {{ section.settings.cta_label }}
+        </a>
+      {% endif %}
+
+      <span class="promo-popup__skip">No thanks, I'll pay full price</span>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Promo Popup",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_popup",
+      "label": "Enable popup",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Popup image (optional)",
+      "info": "Recommended: 960×540px"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "🎁 First Order Offer"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Popup heading",
+      "default": "Get ₹100 Off Your First Order"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Use the code below at checkout. Valid on orders above ₹999."
+    },
+    {
+      "type": "text",
+      "id": "coupon_code",
+      "label": "Coupon code to display",
+      "default": "LM100"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button text",
+      "default": "Shop Now & Save"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "Button link",
+      "default": "/collections/all"
+    }
+  ],
+  "presets": [
+    { "name": "Promo Popup" }
+  ]
+}
+{% endschema %}

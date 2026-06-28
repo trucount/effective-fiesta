@@ -1,0 +1,136 @@
+<section class="testimonials section-pad" aria-labelledby="testimonials-heading">
+  <div class="container">
+    <h2 class="section-heading" id="testimonials-heading">{{ section.settings.title | default: 'What Our Customers Say' }}</h2>
+    <p class="section-sub">{{ section.settings.subtitle | default: 'Real reviews from real women' }}</p>
+
+    <div class="testimonials__grid">
+      {% for block in section.blocks %}
+        {% if block.type == 'review' %}
+          <div class="testimonial-card" {{ block.shopify_attributes }}>
+            <div class="testimonial-card__stars">
+              {% assign stars = block.settings.rating | default: 5 %}
+              {% for i in (1..stars) %}★{% endfor %}
+              {% assign empty = 5 | minus: stars %}
+              {% for i in (1..empty) %}☆{% endfor %}
+            </div>
+            <p class="testimonial-card__text">{{ block.settings.review }}</p>
+            <div class="testimonial-card__author">
+              {% if block.settings.photo != blank %}
+                <img class="testimonial-card__avatar"
+                     src="{{ block.settings.photo | image_url: width: 80, height: 80, crop: 'center' }}"
+                     alt="{{ block.settings.name }}"
+                     width="40" height="40"
+                     loading="lazy">
+              {% else %}
+                <div class="testimonial-card__avatar" style="display:flex;align-items:center;justify-content:center;background:var(--color-primary);color:#fff;font-size:16px;font-weight:700;">
+                  {{ block.settings.name | slice: 0 }}
+                </div>
+              {% endif %}
+              <div>
+                <div class="testimonial-card__name">{{ block.settings.name }}</div>
+                {% if block.settings.date != blank %}
+                  <div class="testimonial-card__date">{{ block.settings.date }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "max_blocks": 9,
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section heading",
+      "default": "What Our Customers Say"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Real reviews from real women"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "range",
+          "id": "rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "label": "Star rating",
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "review",
+          "label": "Review text",
+          "default": "Absolutely love this kurti! The fabric is so soft and comfortable. Will definitely order more."
+        },
+        {
+          "type": "image_picker",
+          "id": "photo",
+          "label": "Customer photo (optional)"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Customer name",
+          "default": "Priya S."
+        },
+        {
+          "type": "text",
+          "id": "date",
+          "label": "Review date",
+          "default": "June 2026"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials",
+      "blocks": [
+        {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "review": "Absolutely love the kurti! The fabric is so soft and the fit is perfect. I'm ordering more soon!",
+            "name": "Simone Sharma",
+            "date": "May 2026"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "review": "First time buying plus-size ethnic wear online and I'm so happy. The sizing is accurate and delivery was fast.",
+            "name": "Priya Singh",
+            "date": "June 2026"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "rating": 4,
+            "review": "Great quality kurtis at a very reasonable price. The embroidery work is beautiful!",
+            "name": "Anu Doe",
+            "date": "April 2026"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

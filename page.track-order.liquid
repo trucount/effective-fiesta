@@ -1,0 +1,43 @@
+<div class="offer-marquee" aria-hidden="true">
+  <div class="offer-marquee__track">
+    {% for block in section.blocks %}
+      <span class="offer-marquee__item" {{ block.shopify_attributes }}>{{ block.settings.text }}</span>
+    {% endfor %}
+    {% for block in section.blocks %}
+      <span class="offer-marquee__item" aria-hidden="true">{{ block.settings.text }}</span>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Offer Marquee",
+  "max_blocks": 8,
+  "settings": [],
+  "blocks": [
+    {
+      "type": "offer",
+      "name": "Offer text",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Offer text",
+          "default": "🎉 BUY 2 GET 1 FREE"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Offer Marquee",
+      "blocks": [
+        { "type": "offer", "settings": { "text": "🎉 BUY 2 TOPS GET 1 FREE — Add 3 to Cart!" } },
+        { "type": "offer", "settings": { "text": "🚚 Free Shipping on Orders Above ₹999" } },
+        { "type": "offer", "settings": { "text": "💝 First Order: Use Code LM100 for ₹100 Off" } },
+        { "type": "offer", "settings": { "text": "🌸 New Arrivals Every Week — Shop Fresh!" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
